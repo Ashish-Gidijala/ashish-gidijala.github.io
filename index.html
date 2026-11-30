@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ashish Gidijala · AI Engineer</title>
+<meta name="description" content="Ashish Gidijala — AI Engineer & Data Scientist building agentic RAG, multi-agent systems and J.A.R.V.I.S., a 250+ tool voice assistant.">
+<meta property="og:title" content="Ashish Gidijala · AI Engineer">
+<meta property="og:description" content="Agentic RAG, multi-agent systems, LLMOps — and a fully working J.A.R.V.I.S.">
+<link rel="icon" href="assets/jarvis.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PALETTE — "Midnight Regalia"
+   ink (deep night) · champagne gold · arc-reactor cyan · ember
+   ============================================================ */
+:root{
+  --ink:#06070d; --ink-2:#0a0c16; --ink-3:#10131f;
+  --panel:rgba(20,24,40,.55); --panel-solid:#121626;
+  --line:rgba(232,201,140,.13); --line-strong:rgba(232,201,140,.32);
+  --text:#efe9dd; --muted:#a19eae; --faint:#6b6979;
+  --gold:#e8c98c; --gold-2:#c9a35a; --gold-deep:#8a6a2c;
+  --arc:#72e4ff; --arc-2:#2fb8e0;
+  --ember:#ff8a65;
+  --glow-gold:rgba(232,201,140,.18); --glow-arc:rgba(114,228,255,.16);
+  --shadow:0 30px 80px -30px rgba(0,0,0,.8);
+  --serif:"Fraunces",Georgia,serif; --sans:"Inter Tight",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --r:18px; --maxw:1180px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --ink:#f7f3ea; --ink-2:#efe8da; --ink-3:#e7dfcd;
+    --panel:rgba(255,252,245,.7); --panel-solid:#fffcf5;
+    --line:rgba(120,88,30,.16); --line-strong:rgba(120,88,30,.38);
+    --text:#17141c; --muted:#5d5866; --faint:#8d8795;
+    --gold:#9a7024; --gold-2:#b88a3a; --gold-deep:#6d4f16;
+    --arc:#0a7fa6; --arc-2:#0b96c2; --ember:#c8542f;
+    --glow-gold:rgba(154,112,36,.14); --glow-arc:rgba(10,127,166,.12);
+    --shadow:0 30px 70px -35px rgba(60,40,10,.35);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --ink:#f7f3ea; --ink-2:#efe8da; --ink-3:#e7dfcd;
+  --panel:rgba(255,252,245,.7); --panel-solid:#fffcf5;
+  --line:rgba(120,88,30,.16); --line-strong:rgba(120,88,30,.38);
+  --text:#17141c; --muted:#5d5866; --faint:#8d8795;
+  --gold:#9a7024; --gold-2:#b88a3a; --gold-deep:#6d4f16;
+  --arc:#0a7fa6; --arc-2:#0b96c2; --ember:#c8542f;
+  --glow-gold:rgba(154,112,36,.14); --glow-arc:rgba(10,127,166,.12);
+  --shadow:0 30px 70px -35px rgba(60,40,10,.35);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{color-scheme:dark}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--text);font:400 17px/1.65 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background .5s,color .5s}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+::selection{background:var(--gold);color:var(--ink)}
+
+/* film grain + vignette */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(90px);opacity:.55;
+  background:radial-gradient(40% 35% at 18% 12%,var(--glow-gold),transparent 70%),radial-gradient(35% 30% at 85% 30%,var(--glow-arc),transparent 70%),radial-gradient(30% 30% at 60% 95%,var(--glow-gold),transparent 70%);
+  animation:drift 28s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,-2%,0) rotate(4deg)}}
+.spot{position:fixed;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:1;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,var(--glow-gold),transparent 60%);opacity:0;transition:opacity .4s}
+main,header,footer{position:relative;z-index:2}
+header{z-index:60}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;
+  padding:7px 8px 7px 18px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--ink) 70%,transparent);
+  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 24px)}
+.brand{font:600 15px var(--serif);letter-spacing:.02em;display:flex;align-items:center;gap:9px;margin-right:10px;white-space:nowrap}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--arc);box-shadow:0 0 12px var(--arc);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.nav a.l{font-size:13.5px;color:var(--muted);padding:7px 13px;border-radius:999px;transition:.25s;white-space:nowrap}
+.nav a.l:hover,.nav a.l.on{color:var(--text);background:var(--line)}
+.tbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--gold);cursor:pointer;display:grid;place-items:center;transition:.3s;flex:none}
+.tbtn:hover{border-color:var(--line-strong);transform:rotate(25deg)}
+@media (max-width:860px){.nav a.l.hide-s{display:none}}
+@media (max-width:560px){.nav a.l{display:none}.nav{padding-left:16px}}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:grid;align-items:center;padding:130px 0 80px}
+.hero .wrap{display:grid;grid-template-columns:1.25fr .9fr;gap:40px;align-items:center}
+.hero .wrap>*{min-width:0}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);display:inline-flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+h1{font:300 clamp(54px,9vw,128px)/.92 var(--serif);letter-spacing:-.035em;margin:22px 0 26px;font-variation-settings:"opsz" 144}
+h1 em{font-style:italic;font-weight:400;background:linear-gradient(100deg,var(--gold) 10%,#fff6df 45%,var(--gold-2) 70%,var(--gold) 100%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite}
+:root[data-theme="light"] h1 em{background-image:linear-gradient(100deg,var(--gold-deep),var(--gold-2) 45%,var(--gold-deep))}
+@keyframes sheen{to{background-position:-220% 0}}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--muted);max-width:560px;font-weight:300}
+.lede b{color:var(--text);font-weight:500}
+.roles{font:400 15px var(--mono);color:var(--arc);margin-top:22px;height:24px}
+.roles .cur{display:inline-block;width:8px;height:17px;background:var(--arc);vertical-align:-3px;margin-left:3px;animation:pulse 1s steps(1) infinite}
+.ctas{display:flex;gap:14px;margin-top:38px;flex-wrap:wrap}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font:500 15px var(--sans);letter-spacing:.01em;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background .3s;will-change:transform}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#1a1408;box-shadow:0 10px 40px -10px var(--gold-2),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn.gold:hover{box-shadow:0 18px 50px -10px var(--gold-2),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn.ghost{border:1px solid var(--line-strong);color:var(--text)}
+.btn.ghost:hover{background:var(--line)}
+.btn svg{transition:transform .3s}.btn:hover svg{transform:translateX(4px)}
+
+/* arc reactor */
+.reactor{position:relative;aspect-ratio:1;width:100%;max-width:470px;justify-self:center}
+.reactor svg{width:100%;height:100%;overflow:visible}
+.reactor .spin{transform-origin:200px 200px;animation:spin 40s linear infinite}
+.reactor .spin.r{animation-direction:reverse;animation-duration:26s}
+.reactor .spin.f{animation-duration:12s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reactor .core{filter:drop-shadow(0 0 22px var(--arc)) drop-shadow(0 0 60px var(--arc-2));animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.78}}
+.tag-float{position:absolute;font:500 11.5px var(--mono);letter-spacing:.08em;color:var(--muted);padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(10px);white-space:nowrap;animation:bob 6s ease-in-out infinite}
+.tag-float b{color:var(--gold);font-weight:500}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font:500 10.5px var(--mono);letter-spacing:.3em;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scroll-hint::after{content:"";width:1px;height:44px;background:linear-gradient(var(--gold),transparent);animation:drop 2.2s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.reactor{max-width:320px;order:-1}.tag-float{display:none}}
+
+/* ---------- stats ribbon ---------- */
+.ribbon{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ink-2) 70%,transparent));}
+.ribbon .wrap{display:grid;grid-template-columns:repeat(5,1fr)}
+.stat{padding:38px 22px;border-left:1px solid var(--line);position:relative}
+.stat:first-child{border-left:0}
+.stat .n{font:300 clamp(36px,4.4vw,56px)/1 var(--serif);color:var(--gold);letter-spacing:-.02em}
+.stat .n small{font-size:.5em;color:var(--muted);margin-left:2px}
+.stat p{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.45}
+@media (max-width:900px){.ribbon .wrap{grid-template-columns:repeat(2,1fr)}.stat{border-top:1px solid var(--line)}.stat:nth-child(odd){border-left:0}.stat:last-child{grid-column:1/-1}}
+
+/* ---------- section scaffolding ---------- */
+section{padding:130px 0}
+.sh{display:grid;grid-template-columns:200px 1fr;gap:40px;margin-bottom:64px;align-items:end}
+.sh .num{font:400 13px var(--mono);color:var(--gold);letter-spacing:.2em}
+.sh .num span{display:block;width:100%;height:1px;background:linear-gradient(90deg,var(--line-strong),transparent);margin-top:14px}
+h2{font:300 clamp(40px,5.6vw,76px)/1 var(--serif);letter-spacing:-.03em}
+h2 em{font-style:italic;color:var(--gold)}
+.sh p{color:var(--muted);max-width:620px;margin-top:18px;font-weight:300;font-size:18px}
+@media (max-width:800px){.sh{grid-template-columns:1fr;gap:14px}section{padding:90px 0}}
+
+.card{position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;transition:border-color .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),var(--glow-gold),transparent 45%)}
+.card:hover{border-color:var(--line-strong)}
+.card:hover::before{opacity:1}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(34px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+/* ---------- about ---------- */
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+.about .big{padding:46px;font:300 clamp(22px,2.4vw,29px)/1.45 var(--serif);letter-spacing:-.01em}
+.about .big em{color:var(--gold);font-style:italic}
+.about .big .sig{margin-top:30px;font:500 12px var(--mono);letter-spacing:.2em;color:var(--faint);text-transform:uppercase}
+.facts{display:grid;gap:14px}
+.fact{padding:22px 26px;display:flex;gap:18px;align-items:flex-start}
+.fact .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line-strong);color:var(--gold);background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.fact h4{font:500 15.5px var(--sans);margin-bottom:3px}
+.fact p{font-size:14.5px;color:var(--muted);line-height:1.5}
+@media (max-width:900px){.about{grid-template-columns:1fr}.about .big{padding:32px}}
+
+/* ---------- experience ---------- */
+.tl{position:relative;padding-left:46px}
+.tl::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:1px;background:linear-gradient(var(--gold),var(--line) 60%,transparent)}
+.job{position:relative;margin-bottom:28px}
+.job::before{content:"";position:absolute;left:-41px;top:34px;width:13px;height:13px;border-radius:50%;background:var(--ink);border:2px solid var(--gold);box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 12%,transparent)}
+.job .card{padding:36px 40px}
+.job-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:baseline}
+.job h3{font:400 30px/1.15 var(--serif);letter-spacing:-.015em}
+.job h3 span{color:var(--gold);font-style:italic}
+.job .when{font:400 13px var(--mono);color:var(--muted);letter-spacing:.05em}
+.job .role{color:var(--arc);font:500 14px var(--mono);margin:6px 0 22px;letter-spacing:.03em}
+.awards{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.award{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:7px 13px;border-radius:999px;border:1px solid var(--line-strong);color:var(--gold);background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.wins{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 34px;list-style:none}
+.wins li{position:relative;padding-left:22px;font-size:15.5px;color:var(--muted);line-height:1.55}
+.wins li::before{content:"";position:absolute;left:0;top:10px;width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--gold)}
+.wins li b{color:var(--text);font-weight:500}
+.metric{display:inline-block;font:500 13px var(--mono);color:var(--ink);background:var(--gold);padding:1px 8px;border-radius:5px;margin:0 2px}
+@media (max-width:800px){.wins{grid-template-columns:1fr}.job .card{padding:28px 24px}.tl{padding-left:30px}.job::before{left:-25px}.tl::before{left:5px}}
+
+/* ---------- JARVIS flagship ---------- */
+#jarvis{background:radial-gradient(70% 50% at 50% 0%,color-mix(in srgb,var(--arc) 9%,transparent),transparent 70%)}
+.flag-badge{display:inline-flex;gap:10px;align-items:center;font:500 12px var(--mono);letter-spacing:.18em;color:var(--arc);padding:8px 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--arc) 35%,transparent);background:color-mix(in srgb,var(--arc) 7%,transparent);margin-bottom:26px}
+.flag-badge i{width:7px;height:7px;border-radius:50%;background:var(--arc);box-shadow:0 0 10px var(--arc);animation:pulse 1.6s infinite}
+.jv-title{font:300 clamp(60px,11vw,150px)/.9 var(--serif);letter-spacing:-.04em;text-align:center}
+.jv-title .dots{color:var(--arc);font-style:normal}
+.jv-sub{text-align:center;color:var(--muted);font-size:clamp(17px,2vw,21px);max-width:720px;margin:26px auto 0;font-weight:300}
+.jv-head{text-align:center;margin-bottom:70px}
+
+.hud{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;margin-bottom:22px}
+.term{padding:0;min-height:430px;display:flex;flex-direction:column;border-color:color-mix(in srgb,var(--arc) 22%,transparent)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);font:500 12px var(--mono);color:var(--faint);letter-spacing:.08em}
+.term-bar i{width:10px;height:10px;border-radius:50%;background:var(--line-strong)}
+.term-bar i:first-child{background:var(--ember)}
+.term-bar .live{margin-left:auto;color:var(--arc);display:flex;align-items:center;gap:7px}
+.term-bar .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--arc);animation:pulse 1.2s infinite}
+.term-body{padding:24px 24px 28px;font:400 14px/1.75 var(--mono);flex:1;overflow:hidden}
+.ln{opacity:0;transform:translateY(6px);transition:.5s}
+.ln.show{opacity:1;transform:none}
+.ln .who{color:var(--gold)}.ln .ai{color:var(--arc)}.ln .sys{color:var(--faint)}.ln .ok{color:#7ee2a8}
+:root[data-theme="light"] .ln .ok{color:#1f8a52}
+.wave{display:flex;gap:3px;align-items:center;height:26px;margin:6px 0 2px}
+.wave span{width:3px;border-radius:3px;background:var(--arc);animation:wv 1s ease-in-out infinite}
+@keyframes wv{0%,100%{height:4px}50%{height:22px}}
+
+.pipe{padding:30px 28px}
+.pipe h4{font:500 12px var(--mono);letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:22px}
+.step{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:0}
+.step .k{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:500 12px var(--mono);color:var(--arc);border:1px solid color-mix(in srgb,var(--arc) 30%,transparent);background:color-mix(in srgb,var(--arc) 6%,transparent)}
+.step b{font-weight:500;font-size:15px;display:block}
+.step small{color:var(--muted);font-size:13px}
+.step .t{font:400 11.5px var(--mono);color:var(--faint);white-space:nowrap}
+
+.eng{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-bottom:22px}
+.eng .card{padding:28px 26px}
+.eng .big{font:300 46px/1 var(--serif);color:var(--arc);letter-spacing:-.02em}
+.eng .big small{font-size:.45em;color:var(--muted)}
+.eng h5{font:500 15px var(--sans);margin:14px 0 6px}
+.eng p{font-size:14px;color:var(--muted);line-height:1.55}
+
+.caps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.cap{padding:28px 26px 26px}
+.cap .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px;color:var(--gold);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 16%,transparent),transparent);border:1px solid var(--line-strong)}
+.cap h5{font:400 21px var(--serif);margin-bottom:8px;letter-spacing:-.01em}
+.cap p{font-size:14px;color:var(--muted);line-height:1.55}
+.cap .chips{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font:400 12px var(--mono);padding:5px 10px;border-radius:7px;border:1px solid var(--line);color:var(--muted);background:color-mix(in srgb,var(--ink) 40%,transparent)}
+
+.arch{margin-top:22px;padding:34px}
+.arch h4{font:500 12px var(--mono);letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:24px}
+.arch svg text{font-family:var(--mono)}
+.arch .flow{stroke-dasharray:5 7;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.arch-wrap{overflow-x:auto}
+.arch-wrap svg{min-width:860px}
+.jv-cta{display:flex;justify-content:center;gap:14px;margin-top:46px;flex-wrap:wrap}
+@media (max-width:1000px){.hud{grid-template-columns:1fr}.eng,.caps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.eng,.caps{grid-template-columns:1fr}.term-body{font-size:12.5px;padding:18px}}
+
+/* ---------- projects ---------- */
+.projects{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.proj{padding:38px 36px 34px;min-height:300px;display:flex;flex-direction:column}
+.proj .kind{font:500 11.5px var(--mono);letter-spacing:.2em;color:var(--arc);text-transform:uppercase}
+.proj h3{font:400 30px/1.15 var(--serif);margin:14px 0 14px;letter-spacing:-.015em}
+.proj p{color:var(--muted);font-size:15.5px;flex:1}
+.proj .chips{margin-top:24px}
+.proj .glyph{position:absolute;right:-30px;top:-30px;width:180px;height:180px;opacity:.09;color:var(--gold);transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.proj:hover .glyph{transform:rotate(25deg) scale(1.08);opacity:.18}
+@media (max-width:800px){.projects{grid-template-columns:1fr}.proj{padding:30px 26px}}
+
+/* ---------- publication ---------- */
+.pub{padding:56px 60px;display:grid;grid-template-columns:auto 1fr;gap:50px;align-items:center;border-color:var(--line-strong);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 8%,var(--panel)),var(--panel))}
+.pub .seal{width:150px;height:150px}
+.pub .seal .spin{transform-origin:75px 75px;animation:spin 30s linear infinite}
+.pub .kind{font:500 12px var(--mono);letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.pub h3{font:300 clamp(30px,3.6vw,46px)/1.1 var(--serif);margin:12px 0 14px;letter-spacing:-.02em}
+.pub h3 em{color:var(--gold)}
+.pub p{color:var(--muted);max-width:640px}
+.pub .authors{font-size:14px;margin-top:14px;color:var(--faint)}
+.pub .authors b{color:var(--text);font-weight:500}
+@media (max-width:800px){.pub{grid-template-columns:1fr;padding:36px 28px;gap:26px}.pub .seal{width:110px;height:110px}}
+
+/* ---------- skills ---------- */
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.sk{padding:32px 30px}
+.sk h4{font:400 24px var(--serif);margin-bottom:6px}
+.sk .sub{font:400 12px var(--mono);color:var(--faint);letter-spacing:.1em;margin-bottom:20px;text-transform:uppercase}
+.sk .chip{font-size:12.5px;padding:7px 12px;transition:.25s}
+.sk .chip.hot{color:var(--gold);border-color:var(--line-strong);background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.sk .chip:hover{color:var(--text);border-color:var(--gold)}
+@media (max-width:1000px){.skills{grid-template-columns:1fr}}
+
+/* marquee */
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 0;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.mtrack{display:flex;gap:56px;width:max-content;animation:mq 50s linear infinite}
+.marquee:hover .mtrack{animation-play-state:paused}
+.mtrack span{font:300 clamp(26px,3vw,38px) var(--serif);font-style:italic;color:var(--faint);white-space:nowrap;display:flex;align-items:center;gap:56px}
+.mtrack span::after{content:"✦";font-style:normal;font-size:.5em;color:var(--gold)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- certifications ---------- */
+.certs{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.issuer{padding:30px 28px}
+.issuer .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.issuer h4{font:400 24px var(--serif)}
+.issuer .c{font:300 44px/1 var(--serif);color:var(--gold)}
+.issuer ul{list-style:none;display:grid;gap:10px}
+.issuer li{font-size:14px;color:var(--muted);line-height:1.4;padding-left:18px;position:relative}
+.issuer li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--gold-2)}
+.issuer li.star{color:var(--text)}
+.issuer li.star::before{background:var(--arc);box-shadow:0 0 8px var(--arc)}
+@media (max-width:1000px){.certs{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.certs{grid-template-columns:1fr}}
+
+/* ---------- leadership ---------- */
+.lead{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.lead .card{padding:30px}
+.lead h5{font:400 22px var(--serif);margin:16px 0 6px}
+.lead p{font-size:14.5px;color:var(--muted)}
+.lead .yr{font:500 12px var(--mono);color:var(--gold);letter-spacing:.15em}
+@media (max-width:900px){.lead{grid-template-columns:1fr}}
+
+/* ---------- contact ---------- */
+.contact{text-align:center;padding:160px 0 120px;position:relative}
+.contact h2{font-size:clamp(52px,9vw,128px);line-height:.95}
+.contact p{color:var(--muted);max-width:560px;margin:28px auto 0;font-size:19px;font-weight:300}
+.contact .ctas{justify-content:center}
+.socials{display:flex;justify-content:center;gap:12px;margin-top:40px}
+.socials a{width:50px;height:50px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;color:var(--gold);transition:.3s}
+.socials a:hover{background:var(--gold);color:var(--ink);transform:translateY(-4px)}
+footer{border-top:1px solid var(--line);padding:30px 0;font:400 13px var(--mono);color:var(--faint)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,30px);opacity:0;z-index:60;padding:12px 20px;border-radius:999px;background:var(--gold);color:#1a1408;font:500 14px var(--sans);transition:.4s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+@media (max-width:560px){.wrap{padding:0 16px}body{font-size:16px}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"></div>
+<div class="spot" id="spot" aria-hidden="true"></div>
+
+<!-- ================= NAV ================= -->
+<header>
+<nav class="nav" aria-label="Main">
+  <a href="#top" class="brand"><i></i>A·G</a>
+  <a class="l" href="#about">About</a>
+  <a class="l" href="#work">Work</a>
+  <a class="l" href="#jarvis">J.A.R.V.I.S.</a>
+  <a class="l hide-s" href="#projects">Projects</a>
+  <a class="l hide-s" href="#skills">Skills</a>
+  <a class="l" href="#contact">Contact</a>
+  <button class="tbtn" id="theme" aria-label="Toggle light/dark theme">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+  </button>
+</nav>
+</header>
+
+<main id="top">
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow rv">AI Engineer · Bangalore, India</div>
+      <h1 class="rv d1">Ashish<br><em>Gidijala</em></h1>
+      <p class="lede rv d2">I build AI that <b>does the work</b>: agentic RAG, multi-agent systems and LLMOps for enterprise clients. In my own time I built a <b>fully working J.A.R.V.I.S.</b> with 250+ tools.</p>
+      <div class="roles rv d3" aria-live="polite"><span id="role"></span><span class="cur"></span></div>
+      <div class="ctas rv d4">
+        <a class="btn gold mag" href="#jarvis">Meet J.A.R.V.I.S.
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost mag" href="assets/Ashish_Gidijala_Resume.pdf" target="_blank" rel="noopener">Download résumé</a>
+      </div>
+    </div>
+
+    <div class="reactor rv d2" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <defs>
+          <radialGradient id="cg" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="var(--arc)"/><stop offset="1" stop-color="var(--arc-2)" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--gold)"/><stop offset="1" stop-color="var(--gold-deep)"/></linearGradient>
+        </defs>
+        <circle cx="200" cy="200" r="196" fill="none" stroke="var(--line)" />
+        <g class="spin"><circle cx="200" cy="200" r="182" fill="none" stroke="url(#gg)" stroke-width="1" stroke-dasharray="2 10"/>
+          <circle cx="200" cy="18" r="4" fill="var(--gold)"/><circle cx="200" cy="382" r="2.5" fill="var(--gold)"/></g>
+        <g class="spin r"><circle cx="200" cy="200" r="158" fill="none" stroke="var(--gold)" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="80 18 6 18"/></g>
+        <g class="spin f" id="ticks"></g>
+        <circle cx="200" cy="200" r="118" fill="none" stroke="var(--arc)" stroke-opacity=".35" />
+        <g class="spin r" style="animation-duration:60s" id="segs"></g>
+        <circle cx="200" cy="200" r="76" fill="var(--ink)" stroke="var(--arc)" stroke-opacity=".6"/>
+        <g class="spin" style="animation-duration:18s">
+          <polygon points="200,140 252,230 148,230" fill="none" stroke="var(--arc)" stroke-width="1.4" stroke-opacity=".8"/>
+          <polygon points="200,260 148,170 252,170" fill="none" stroke="var(--gold)" stroke-width="1" stroke-opacity=".6"/>
+        </g>
+        <circle class="core" cx="200" cy="200" r="42" fill="url(#cg)"/>
+        <circle cx="200" cy="200" r="16" fill="#fff" opacity=".9"/>
+      </svg>
+      <div class="tag-float" style="top:8%;left:-8%"><b>●</b> wake word · local</div>
+      <div class="tag-float" style="top:46%;right:-14%;animation-delay:-2s">~<b>0.8s</b> to first word</div>
+      <div class="tag-float" style="bottom:8%;left:0;animation-delay:-4s"><b>257</b> tools online</div>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<!-- ================= STATS ================= -->
+<div class="ribbon">
+  <div class="wrap">
+    <div class="stat rv"><div class="n"><span data-count="24">0</span><small>h → 1h</small></div><p>AI pipeline response time I cut for a client platform</p></div>
+    <div class="stat rv d1"><div class="n"><span data-count="4">0</span></div><p>Team awards: 3× V4STAR and 1× Raving Review</p></div>
+    <div class="stat rv d2"><div class="n"><span data-count="18">0</span></div><p>Certifications from Microsoft, Databricks and Dataiku</p></div>
+    <div class="stat rv d3"><div class="n"><span data-count="257">0</span></div><p>Tools in my J.A.R.V.I.S. voice assistant</p></div>
+    <div class="stat rv d4"><div class="n"><span data-count="15">0</span><small>+</small></div><p>Colleagues trained on agentic AI</p></div>
+  </div>
+</div>
+
+<!-- ================= ABOUT ================= -->
+<section id="about">
+  <div class="wrap">
+    <div class="sh rv"><div class="num">01 — ABOUT<span></span></div>
+      <div><h2>Engineer by training,<br><em>builder</em> by habit.</h2></div></div>
+    <div class="about">
+      <div class="card big rv">
+        I turn slow manual work into systems that <em>think, check themselves and deliver</em>. I graduated from IIIT Dharwad in Data Science &amp; AI. Since then I've shipped RAG and multi-agent systems that clients <em>came back to pay for again</em>, and one of them was shown at a company-wide All-Hands.
+        <div class="sig">— Ashish</div>
+      </div>
+      <div class="facts">
+        <div class="card fact rv d1"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/></svg></div>
+          <div><h4>B.Tech, Data Science &amp; AI</h4><p>IIIT Dharwad, 2021–2025 · President of the DSAI Society</p></div></div>
+        <div class="card fact rv d2"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+          <div><h4>Associate Data Scientist · V4C.AI</h4><p>Agentic AI for enterprise clients · leads client calls · interviews candidates</p></div></div>
+        <div class="card fact rv d3"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-1.5Z"/><path d="M8 7h6M8 11h6"/></svg></div>
+          <div><h4>Published researcher</h4><p>Socio-Nomadic Learning Optimization, accepted at ICAMS 2025</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXPERIENCE ================= -->
+<section id="work">
+  <div class="wrap">
+    <div class="sh rv"><div class="num">02 — EXPERIENCE<span></span></div>
+      <div><h2>Shipping AI to <em>production</em>.</h2><p>Real clients and real deadlines, with results people could measure.</p></div></div>
+
+    <div class="tl">
+      <div class="job rv"><div class="card">
+        <div class="job-top"><h3>V4C<span>.AI</span></h3><div class="when">JUN 2025 — PRESENT · REMOTE</div></div>
+        <div class="role">Associate Data Scientist</div>
+        <div class="awards">
+          <span class="award">★ 3× V4STAR Team Award</span><span class="award">★ Raving Review Team Award</span><span class="award">◆ Showcased at company All-Hands</span>
+        </div>
+        <ul class="wins">
+          <li>Shipped an <b>end-to-end RAG system with personalised outreach</b> that turned hours of daily research into minutes. It became the company's benchmark for AI delivery.</li>
+          <li>Built a <b>deliberative multi-agent system on Databricks</b> (LangGraph + Llama 3.3 70B) that reviews sales-order lines across warehouses. It fully replaced manual analyst work.</li>
+          <li>Cut an AI platform's response pipeline from <span class="metric">24h → 1h</span>.</li>
+          <li>Designed and led a <b>RAG pipeline from scratch</b> for a financial-advisory client, from architecture to delivery.</li>
+          <li>Built an <b>LLMOps prompt-versioning system</b> that A/B tests prompts with live metrics before they go to production.</li>
+          <li>Built an <b>auth layer</b> for PAT, Service Principal OAuth and workspace-scoped credentials, with token caching and refresh. Added policy checks with <b>Open Policy Agent</b>.</li>
+          <li>Built stateful multi-turn chat in Streamlit, plus fallbacks, multi-URL retries and debugging tools for production.</li>
+          <li>Several projects turned into <b>long-term engagements</b>. I lead 2 client calls a week per project and sit on the company's interview panel.</li>
+        </ul>
+      </div></div>
+
+      <div class="job rv"><div class="card">
+        <div class="job-top"><h3>Cyann<span>.AI</span></h3><div class="when">JUN 2025 — JAN 2026 · REMOTE</div></div>
+        <div class="role">AI Engineer · product company of V4C.AI</div>
+        <ul class="wins">
+          <li>Built an <b>agentic RAG system</b> on Azure OpenAI and Semantic Kernel that answers complex, multi-part compliance questions through multi-step planning and tool use.</li>
+          <li>Designed <b>self-correcting orchestration logic</b> inside a central Orchestrator agent.</li>
+          <li>Combined cloud LLM agents with a <b>custom Python Compliance Agent</b> that enforces security policy and flags prohibited terms before final validation.</li>
+        </ul>
+      </div></div>
+
+      <div class="job rv"><div class="card">
+        <div class="job-top"><h3>V4C<span>.AI</span></h3><div class="when">JAN 2025 — JUN 2025</div></div>
+        <div class="role">Data Science Intern</div>
+        <ul class="wins">
+          <li>Migrated critical data workflows from <b>Alteryx to Dataiku</b>, rewriting complex formulas and logic for the new platform.</li>
+          <li>Improved the company's in-house <b>migration accelerator tool</b>.</li>
+        </ul>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JARVIS ================= -->
+<section id="jarvis">
+  <div class="wrap">
+    <div class="jv-head rv">
+      <div class="flag-badge"><i></i>FLAGSHIP PROJECT · 03</div>
+      <div class="jv-title">J<span class="dots">.</span>A<span class="dots">.</span>R<span class="dots">.</span>V<span class="dots">.</span>I<span class="dots">.</span>S<span class="dots">.</span></div>
+      <p class="jv-sub">A personal AI assistant you control by voice and that runs on my own laptop. It sees, listens, browses, codes and job-hunts, and it asks before doing anything risky. It runs entirely on <b style="color:var(--text);font-weight:500">free tiers</b>: about 17,000 lines of Python I designed and built myself.</p>
+    </div>
+
+    <div class="hud">
+      <div class="card term rv">
+        <div class="term-bar"><i></i><i></i><i></i>&nbsp; jarvis — session<span class="live">LISTENING</span></div>
+        <div class="term-body" id="term"></div>
+      </div>
+      <div class="card pipe rv d1">
+        <h4>Voice loop</h4>
+        <div class="step"><div class="k">01</div><div><b>Wake word</b><small>openWakeWord + Whisper tiny check</small></div><div class="t">local</div></div>
+        <div class="step"><div class="k">02</div><div><b>Speech → text</b><small>faster-whisper on RTX GPU</small></div><div class="t">local</div></div>
+        <div class="step"><div class="k">03</div><div><b>Voice ID + tone</b><small>TitaNet voiceprint · prosody vs. baseline</small></div><div class="t">local</div></div>
+        <div class="step"><div class="k">04</div><div><b>Brain router</b><small>Groq → Gemini → Ollama failover</small></div><div class="t">cloud/local</div></div>
+        <div class="step"><div class="k">05</div><div><b>257 tools</b><small>keyword-routed · permission gate</small></div><div class="t">local</div></div>
+        <div class="step"><div class="k">06</div><div><b>Streaming voice</b><small>Kokoro TTS · interruptible</small></div><div class="t">~0.8s</div></div>
+      </div>
+    </div>
+
+    <div class="eng">
+      <div class="card rv"><div class="big">0.8<small>s</small></div><h5>To the first spoken word</h5><p>Replies are streamed and spoken sentence by sentence while the model is still writing.</p></div>
+      <div class="card rv d1"><div class="big">3<small>-tier</small></div><h5>Model failover</h5><p>Groq, then Gemini, then local Ollama. Actions that already ran are passed along so a failover never repeats them.</p></div>
+      <div class="card rv d2"><div class="big">8k<small> TPM</small></div><h5>Fits the free tier</h5><p>Tools are routed by keyword and history is compacted, so 257 tools fit inside Groq's 8,000 tokens-per-minute limit.</p></div>
+      <div class="card rv d3"><div class="big">0<small> ₹/mo</small></div><h5>Costs nothing to run</h5><p>Uses free API tiers and local models for speech, vision and faces. Nothing is paid.</p></div>
+    </div>
+
+    <div class="caps">
+      <div class="card cap rv"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h5>Sees</h5><p>Camera vision, face recognition, guard mode, screen awareness through local OCR, and hand gestures.</p><div class="chips"><span class="chip">OpenCV YuNet</span><span class="chip">MediaPipe</span></div></div>
+      <div class="card cap rv d1"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h5>Researches</h5><p>Its own multi-round deep-research agent produces cited reports. A web agent fills in forms but never pays.</p><div class="chips"><span class="chip">Tavily</span><span class="chip">Playwright</span></div></div>
+      <div class="card cap rv d2"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></div>
+        <h5>Builds itself</h5><p>It writes new skills for itself, runs safety checks on the code, then installs them only after I review them. It also reviews its own mistakes every night.</p><div class="chips"><span class="chip">AST checks</span><span class="chip">self-review</span></div></div>
+      <div class="card cap rv d3"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+        <h5>Job-hunts</h5><p>Scans 47 companies' job boards, tailors an ATS résumé for each role, tracks the pipeline from Gmail and preps me for interviews.</p><div class="chips"><span class="chip">Greenhouse</span><span class="chip">Lever</span><span class="chip">Ashby</span></div></div>
+      <div class="card cap rv"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v12H5.2L4 17.2V4Z"/><path d="M8 9h8M8 12h5"/></svg></div>
+        <h5>Communicates</h5><p>Reads Gmail, manages Calendar, sends WhatsApp messages and gives a morning briefing. It confirms before anything is sent.</p><div class="chips"><span class="chip">Google APIs</span><span class="chip">OAuth</span></div></div>
+      <div class="card cap rv d1"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/><path d="M9 21h6"/></svg></div>
+        <h5>Remembers</h5><p>Long-term memory, a 3D knowledge graph, people and projects pulled from email, and corrections that become lasting rules.</p><div class="chips"><span class="chip">embeddings</span><span class="chip">three.js</span></div></div>
+      <div class="card cap rv d2"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h5>Thinks ahead</h5><p>Daily agent that works on my goals · routine detection · proactive alerts · a council of 4 models for hard decisions.</p><div class="chips"><span class="chip">multi-agent</span><span class="chip">approval queue</span></div></div>
+      <div class="card cap rv d3"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></div>
+        <h5>Iron Man HUD</h5><p>A glass dashboard, an arc-reactor tray icon, a see-through HUD overlay, a hologram mode and a live globe of flights, the ISS and earthquakes.</p><div class="chips"><span class="chip">pywebview</span><span class="chip">WebView2</span></div></div>
+    </div>
+
+    <div class="card arch rv">
+      <h4>Architecture</h4>
+      <div class="arch-wrap">
+      <svg viewBox="0 0 1100 300" role="img" aria-label="JARVIS architecture diagram">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--gold)"/></marker></defs>
+        <g fill="none" stroke="var(--gold)" stroke-width="1.3" marker-end="url(#ah)">
+          <path class="flow" d="M150 150H205"/><path class="flow" d="M345 150H400"/><path class="flow" d="M560 150H615"/>
+          <path class="flow" d="M780 120 C820 120 820 70 850 70"/><path class="flow" d="M780 150H850"/><path class="flow" d="M780 180 C820 180 820 230 850 230"/>
+          <path class="flow" d="M490 195 C490 260 700 260 700 205" stroke="var(--arc)"/>
+        </g>
+        <g font-size="13" text-anchor="middle">
+          <rect x="20" y="110" width="130" height="80" rx="14" fill="var(--panel-solid)" stroke="var(--line-strong)"/>
+          <text x="85" y="145" fill="var(--text)">Microphone</text><text x="85" y="166" fill="var(--faint)" font-size="11">wake · clap · PTT</text>
+
+          <rect x="205" y="110" width="140" height="80" rx="14" fill="var(--panel-solid)" stroke="var(--line-strong)"/>
+          <text x="275" y="145" fill="var(--text)">Ears</text><text x="275" y="166" fill="var(--faint)" font-size="11">Whisper · Voice ID</text>
+
+          <rect x="400" y="100" width="160" height="100" rx="16" fill="var(--panel-solid)" stroke="var(--arc)"/>
+          <text x="480" y="138" fill="var(--arc)" font-size="14">Brain router</text><text x="480" y="160" fill="var(--faint)" font-size="11">Groq → Gemini → Ollama</text><text x="480" y="178" fill="var(--faint)" font-size="11">honesty check</text>
+
+          <rect x="615" y="100" width="165" height="100" rx="16" fill="var(--panel-solid)" stroke="var(--line-strong)"/>
+          <text x="697" y="138" fill="var(--text)">Tool router</text><text x="697" y="160" fill="var(--faint)" font-size="11">257 tools · 60+ skills</text><text x="697" y="178" fill="var(--gold)" font-size="11">permission gate</text>
+
+          <rect x="850" y="40" width="230" height="60" rx="12" fill="var(--panel-solid)" stroke="var(--line)"/>
+          <text x="965" y="66" fill="var(--text)">PC · Browser · Vision</text><text x="965" y="86" fill="var(--faint)" font-size="11">Playwright · OpenCV · winrt</text>
+          <rect x="850" y="120" width="230" height="60" rx="12" fill="var(--panel-solid)" stroke="var(--line)"/>
+          <text x="965" y="146" fill="var(--text)">Google · WhatsApp · Web</text><text x="965" y="166" fill="var(--faint)" font-size="11">Gmail · Calendar · Tavily</text>
+          <rect x="850" y="200" width="230" height="60" rx="12" fill="var(--panel-solid)" stroke="var(--line)"/>
+          <text x="965" y="226" fill="var(--text)">Voice · HUD</text><text x="965" y="246" fill="var(--faint)" font-size="11">Kokoro TTS · pywebview</text>
+          <text x="595" y="275" fill="var(--arc)" font-size="11">tool results → brain (multi-step)</text>
+        </g>
+      </svg>
+      </div>
+    </div>
+
+    <div class="jv-cta rv">
+      <a class="btn gold mag" id="gh-jarvis" href="#" target="_blank" rel="noopener">View source on GitHub
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn ghost mag" id="demo" href="#" target="_blank" rel="noopener">Watch the 2-min demo</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROJECTS ================= -->
+<section id="projects">
+  <div class="wrap">
+    <div class="sh rv"><div class="num">04 — SELECTED WORK<span></span></div>
+      <div><h2>More things I've <em>built</em>.</h2></div></div>
+    <div class="projects">
+      <article class="card proj rv">
+        <svg class="glyph" viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="22"/><path d="M10 50h80M50 10v80"/></svg>
+        <div class="kind">Enterprise · Multi-agent</div>
+        <h3>Deliberative Sales-Order Reviewer</h3>
+        <p>A team of agents that argue through every sales-order line across warehouses. They flag problems and explain why, replacing a full-time manual analyst review.</p>
+        <div class="chips"><span class="chip">LangGraph</span><span class="chip">Llama 3.3 70B</span><span class="chip">Databricks</span></div>
+      </article>
+      <article class="card proj rv d1">
+        <svg class="glyph" viewBox="0 0 100 100" fill="none" stroke="currentColor"><path d="M50 8 90 30v40L50 92 10 70V30Z"/><path d="M50 8v84M10 30l80 40M90 30 10 70"/></svg>
+        <div class="kind">Enterprise · Agentic RAG</div>
+        <h3>Compliance Orchestrator</h3>
+        <p>An orchestrator that plans, retrieves, checks itself and passes answers through a policy agent before anything reaches the user. It handles regulatory questions no single prompt could answer.</p>
+        <div class="chips"><span class="chip">Azure OpenAI</span><span class="chip">Semantic Kernel</span><span class="chip">Python</span></div>
+      </article>
+      <article class="card proj rv">
+        <svg class="glyph" viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="35" cy="40" r="6"/><circle cx="65" cy="40" r="6"/><path d="M30 65q20 18 40 0"/><circle cx="50" cy="50" r="42"/></svg>
+        <div class="kind">Research · Multimodal</div>
+        <h3>Emotion–Cause Pair Detection</h3>
+        <p>Predicts emotions from text, audio, video and images together, then matches each emotion to its cause for a deeper reading of context.</p>
+        <div class="chips"><span class="chip">BERT</span><span class="chip">OpenCV</span><span class="chip">LLMs</span></div>
+      </article>
+      <article class="card proj rv d1">
+        <svg class="glyph" viewBox="0 0 100 100" fill="none" stroke="currentColor"><path d="M35 90V45a7 7 0 0 1 14 0v-8a7 7 0 0 1 14 0v6a7 7 0 0 1 14 0v25c0 14-9 22-22 22Z"/><path d="M35 60l-8-8a6 6 0 0 0-9 8l17 22"/></svg>
+        <div class="kind">Computer Vision · HCI</div>
+        <h3>Touchless UI</h3>
+        <p>Control your computer with hand gestures alone. The camera tracks your hand and turns it into a precise virtual mouse, built with accessibility in mind.</p>
+        <div class="chips"><span class="chip">OpenCV</span><span class="chip">PyAutoGUI</span><span class="chip">Python</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PUBLICATION ================= -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="card pub rv">
+      <svg class="seal" viewBox="0 0 150 150" aria-hidden="true">
+        <g class="spin"><path id="sc" d="M75 75m-58 0a58 58 0 1 1 116 0a58 58 0 1 1-116 0" fill="none"/>
+        <text font-family="JetBrains Mono" font-size="10.5" letter-spacing="3.4" fill="var(--gold)"><textPath href="#sc">PUBLISHED · ICAMS 2025 · PEER REVIEWED · </textPath></text></g>
+        <circle cx="75" cy="75" r="40" fill="none" stroke="var(--line-strong)"/>
+        <text x="75" y="84" text-anchor="middle" font-family="Fraunces" font-style="italic" font-size="28" fill="var(--gold)">SNLO</text>
+      </svg>
+      <div>
+        <div class="kind">Publication</div>
+        <h3>Socio-Nomadic Learning <em>Optimization</em></h3>
+        <p>A new hybrid metaheuristic algorithm. It uses social learning to make decisions and nomadic adaptation strategies to explore very large solution spaces.</p>
+        <div class="authors">S. Patil, P. Pakhale, <b>A. Gidijala</b>, C. Shewale, S. Chandel, U. Khaire</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SKILLS ================= -->
+<section id="skills" style="padding-bottom:70px">
+  <div class="wrap">
+    <div class="sh rv"><div class="num">05 — TOOLKIT<span></span></div>
+      <div><h2>The <em>arsenal</em>.</h2></div></div>
+    <div class="skills">
+      <div class="card sk rv"><h4>Generative AI</h4><div class="sub">agents · retrieval · ops</div><div class="chips">
+        <span class="chip hot">Agentic AI</span><span class="chip hot">RAG</span><span class="chip hot">LangGraph</span><span class="chip">LangChain</span><span class="chip hot">Multi-agent</span><span class="chip">Semantic Kernel</span><span class="chip">Azure OpenAI</span><span class="chip">AI Foundry</span><span class="chip">Vector DBs</span><span class="chip hot">LLMOps</span><span class="chip">Prompt A/B testing</span><span class="chip">OPA</span></div></div>
+      <div class="card sk rv d1"><h4>ML &amp; Data</h4><div class="sub">models · platforms</div><div class="chips">
+        <span class="chip hot">Databricks</span><span class="chip hot">Dataiku</span><span class="chip">PyTorch</span><span class="chip">TensorFlow</span><span class="chip">Deep Learning</span><span class="chip">NLP</span><span class="chip">Computer Vision</span><span class="chip">SQL</span><span class="chip">NoSQL</span><span class="chip">HDFS</span><span class="chip">Alteryx</span><span class="chip">Streamlit</span></div></div>
+      <div class="card sk rv d2"><h4>Engineering</h4><div class="sub">languages · infra</div><div class="chips">
+        <span class="chip hot">Python</span><span class="chip">TypeScript</span><span class="chip">JavaScript</span><span class="chip">Java</span><span class="chip">C/C++</span><span class="chip">React</span><span class="chip">Node / Express</span><span class="chip">Docker</span><span class="chip">Kubernetes</span><span class="chip">Jenkins</span><span class="chip">AWS</span><span class="chip">Azure</span></div></div>
+    </div>
+  </div>
+</section>
+<div class="marquee" aria-hidden="true"><div class="mtrack" id="mq"></div></div>
+
+<!-- ================= CERTS ================= -->
+<section id="certs">
+  <div class="wrap">
+    <div class="sh rv"><div class="num">06 — CREDENTIALS<span></span></div>
+      <div><h2>Eighteen <em>certifications</em>.</h2></div></div>
+    <div class="certs">
+      <div class="card issuer rv"><div class="top"><h4>Microsoft</h4><div class="c">4</div></div><ul>
+        <li class="star">Azure AI Engineer Associate (AI-102)</li><li>Azure AI Fundamentals (AI-900)</li><li>Azure Data Fundamentals (DP-900)</li><li>Azure Fundamentals (AZ-900)</li></ul></div>
+      <div class="card issuer rv d1"><div class="top"><h4>Databricks</h4><div class="c">7</div></div><ul>
+        <li class="star">Certified ML Associate</li><li>Generative AI Solution Development</li><li>Generative AI Fundamentals</li><li>Advanced ML Operations</li><li>ML Operations</li><li>Data Analysis</li><li>Data Intelligence &amp; SAP</li></ul></div>
+      <div class="card issuer rv d2"><div class="top"><h4>Dataiku</h4><div class="c">6</div></div><ul>
+        <li class="star">Generative AI Practitioner</li><li>MLOps Practitioner</li><li>ML Practitioner</li><li>Developer</li><li>Advanced Designer</li><li>Core Designer</li></ul></div>
+      <div class="card issuer rv d3"><div class="top"><h4>Postman</h4><div class="c">1</div></div><ul>
+        <li class="star">API Fundamentals Student Expert</li></ul>
+        <div style="margin-top:26px;padding-top:20px;border-top:1px solid var(--line)"><div class="top" style="border:0;padding:0;margin-bottom:8px"><h4>JEE Mains</h4></div><div style="font:300 34px var(--serif);color:var(--gold)">93.6<small style="font-size:.5em;color:var(--muted)"> %ile</small></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEADERSHIP ================= -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sh rv"><div class="num">07 — BEYOND CODE<span></span></div>
+      <div><h2>Leading <em>people</em>, too.</h2></div></div>
+    <div class="lead">
+      <div class="card rv"><div class="yr">IIIT DHARWAD</div><h5>President, DSAI Society</h5><p>Led the Data Science &amp; AI student society: events, talks and hands-on workshops.</p></div>
+      <div class="card rv d1"><div class="yr">IIIT DHARWAD</div><h5>Vice-President, E-Cell</h5><p>Helped run the entrepreneurship cell. Also Cultural Committee Head and a HackFest participant.</p></div>
+      <div class="card rv d2"><div class="yr">ON THE FIELD</div><h5>Football · Basketball</h5><p>2nd place in intra-branch football and runner-up in basketball. Same team spirit at work.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="eyebrow rv" style="justify-content:center">Open to AI Engineer roles</div>
+    <h2 class="rv d1" style="margin-top:22px">Let's build<br><em>something brilliant.</em></h2>
+    <p class="rv d2">Hiring for AI or ML engineering, or need an agent that actually ships? I reply fast.</p>
+    <div class="ctas rv d3">
+      <a class="btn gold mag" href="mailto:ashishgidijala@gmail.com">ashishgidijala@gmail.com
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button class="btn ghost mag" id="copy" style="cursor:pointer;background:none;font:inherit">Copy email</button>
+    </div>
+    <div class="socials rv d4">
+      <a href="https://linkedin.com/in/ashishgidijala" target="_blank" rel="noopener" aria-label="LinkedIn"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21H9z"/></svg></a>
+      <a id="gh-social" href="#" target="_blank" rel="noopener" aria-label="GitHub"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+      <a href="mailto:ashishgidijala@gmail.com" aria-label="Email"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="yr"></span> Ashish Gidijala</span><span>Designed &amp; built by hand · Bangalore</span></div></footer>
+<div class="toast" id="toast">Email copied ✓</div>
+
+<script>
+/* ======= EDIT THESE TWO LINKS ======= */
+const GITHUB_PROFILE = "https://github.com/Ashish-Gidijala";
+const JARVIS_REPO    = "https://github.com/Ashish-Gidijala/jarvis-assistant";
+const DEMO_VIDEO     = "https://youtu.be/YOUR-VIDEO";
+/* ==================================== */
+document.getElementById("gh-jarvis").href = JARVIS_REPO;
+document.getElementById("gh-social").href = GITHUB_PROFILE;
+document.getElementById("demo").href = DEMO_VIDEO;
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* theme */
+const root = document.documentElement;
+try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+$("#theme").onclick = () => {
+  const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  root.dataset.theme = cur === "light" ? "dark" : "light";
+  try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+};
+
+/* reactor ticks + segments */
+(() => {
+  const ns = "http://www.w3.org/2000/svg", t = $("#ticks"), s = $("#segs");
+  for (let i = 0; i < 72; i++) {
+    const a = i * 5 * Math.PI / 180, r1 = 136, r2 = i % 6 ? 142 : 150;
+    const l = document.createElementNS(ns, "line");
+    l.setAttribute("x1", 200 + r1 * Math.cos(a)); l.setAttribute("y1", 200 + r1 * Math.sin(a));
+    l.setAttribute("x2", 200 + r2 * Math.cos(a)); l.setAttribute("y2", 200 + r2 * Math.sin(a));
+    l.setAttribute("stroke", i % 6 ? "var(--arc)" : "var(--gold)"); l.setAttribute("stroke-opacity", i % 6 ? .35 : .9);
+    t.appendChild(l);
+  }
+  for (let i = 0; i < 10; i++) {
+    const a0 = (i * 36 + 4) * Math.PI / 180, a1 = (i * 36 + 30) * Math.PI / 180, r = 98;
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", `M${200 + r * Math.cos(a0)} ${200 + r * Math.sin(a0)} A${r} ${r} 0 0 1 ${200 + r * Math.cos(a1)} ${200 + r * Math.sin(a1)}`);
+    p.setAttribute("stroke", "var(--arc)"); p.setAttribute("stroke-width", "9"); p.setAttribute("fill", "none"); p.setAttribute("stroke-opacity", ".22");
+    s.appendChild(p);
+  }
+})();
+
+/* starfield / constellation */
+(() => {
+  const c = $("#sky"), x = c.getContext("2d"); let w, h, pts = [], dpr = Math.min(devicePixelRatio || 1, 2);
+  const size = () => { w = c.width = innerWidth * dpr; h = c.height = innerHeight * dpr; c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px";
+    const n = Math.min(110, Math.floor(innerWidth * innerHeight / 14000));
+    pts = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .12 * dpr, vy: (Math.random() - .5) * .12 * dpr, r: Math.random() * 1.3 + .3 })); };
+  size(); addEventListener("resize", size);
+  const col = () => getComputedStyle(root).getPropertyValue("--gold").trim() || "#e8c98c";
+  let gold = col(); new MutationObserver(() => gold = col()).observe(root, { attributes: true });
+  const hex2 = (hx, a) => { const m = hx.replace("#", ""); const n = parseInt(m.length === 3 ? m.replace(/./g, "$&$&") : m, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+  const draw = () => {
+    x.clearRect(0, 0, w, h);
+    for (const p of pts) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1;
+      x.beginPath(); x.arc(p.x, p.y, p.r * dpr, 0, 7); x.fillStyle = hex2(gold, .55); x.fill(); }
+    const L = 130 * dpr;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < L) { x.strokeStyle = hex2(gold, .12 * (1 - d / L)); x.lineWidth = dpr * .6; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); } }
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  draw();
+})();
+
+/* cursor spotlight + card glow + magnetic buttons */
+(() => {
+  if (!matchMedia("(pointer:fine)").matches) return;
+  const sp = $("#spot");
+  addEventListener("pointermove", e => { sp.style.opacity = 1; sp.style.left = e.clientX + "px"; sp.style.top = e.clientY + "px"; });
+  $$(".card").forEach(c => c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px"); }));
+  if (reduce) return;
+  $$(".mag").forEach(b => { b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect();
+      b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; });
+    b.addEventListener("pointerleave", () => b.style.transform = ""); });
+})();
+
+/* reveal + counters */
+const counted = new WeakSet();
+const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add("in");
+  $$("[data-count]", e.target).forEach(el => { if (counted.has(el)) return; counted.add(el);
+    const end = +el.dataset.count, t0 = performance.now(), dur = 1600;
+    const tick = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - k, 4))); el.textContent = v; if (k < 1) requestAnimationFrame(tick); };
+    reduce ? el.textContent = end : requestAnimationFrame(tick); });
+  io.unobserve(e.target); }), { threshold: .15, rootMargin: "0px 0px -40px 0px" });
+$$(".rv").forEach(el => io.observe(el));
+
+/* active nav */
+const navLinks = $$(".nav a.l");
+const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
+$$("section[id]").forEach(s => so.observe(s));
+
+/* typed roles */
+(() => {
+  const roles = ["> agentic RAG systems", "> multi-agent orchestration", "> LLMOps & prompt pipelines", "> voice AI that runs on free tiers", "> Databricks · LangGraph · Azure OpenAI"];
+  const el = $("#role"); let i = 0, j = 0, del = false;
+  if (reduce) { el.textContent = roles[0]; return; }
+  const step = () => { const r = roles[i]; el.textContent = r.slice(0, j);
+    if (!del && j === r.length) { del = true; return setTimeout(step, 1800); }
+    if (del && j === 0) { del = false; i = (i + 1) % roles.length; }
+    j += del ? -1 : 1; setTimeout(step, del ? 22 : 48); };
+  step();
+})();
+
+/* JARVIS terminal demo */
+(() => {
+  const term = $("#term");
+  const script = [
+    ["sys", "[wake] 'jarvis' detected · score 0.82 · voice ID ✓ 0.71"],
+    ["who", "you › Jarvis, any new interview emails? And block prep time."],
+    ["sys", "[router] career → groq/gpt-oss-120b · 9 tools in context"],
+    ["sys", "[tool] scan_job_emails() → 1 new: 'Technical round — Thu 3 PM'"],
+    ["sys", "[tool] add_event('Interview prep', Wed 7–9 PM)  ✓ low-risk, auto"],
+    ["ai", "jarvis › One new invite, sir: a technical round on Thursday at 3. I've blocked Wednesday evening for prep and drafted a study plan."],
+    ["wave", ""],
+    ["who", "you › Reply to accept."],
+    ["sys", "[gate] send_email is a risky action → asking for confirmation"],
+    ["ai", "jarvis › Shall I send the acceptance, sir?"],
+    ["who", "you › Yes."],
+    ["ok", "✓ sent · logged to job tracker · reminders set for 48h / 24h / 3h"],
+  ];
+  let k = 0;
+  const run = () => {
+    if (k >= script.length) { setTimeout(() => { term.innerHTML = ""; k = 0; run(); }, 4200); return; }
+    const [cls, txt] = script[k++], d = document.createElement("div"); d.className = "ln";
+    if (cls === "wave") { d.innerHTML = '<div class="wave">' + Array.from({ length: 28 }, (_, i) => `<span style="animation-delay:${(i * 47) % 900}ms"></span>`).join("") + "</div>"; }
+    else { const s = document.createElement("span"); s.className = cls; s.textContent = txt; d.appendChild(s); }
+    term.appendChild(d); requestAnimationFrame(() => d.classList.add("show"));
+    while (term.scrollHeight > term.clientHeight && term.children.length > 1) term.removeChild(term.firstChild);
+    setTimeout(run, cls === "ai" ? 1700 : cls === "wave" ? 1300 : 950);
+  };
+  const t0 = new IntersectionObserver(es => { if (es[0].isIntersecting) { run(); t0.disconnect(); } }, { threshold: .3 });
+  t0.observe(term);
+})();
+
+/* marquee */
+(() => {
+  const words = ["Agentic RAG", "LangGraph", "Databricks", "Azure OpenAI", "Semantic Kernel", "Multi-agent", "LLMOps", "Vector search", "Computer Vision", "Voice AI"];
+  const html = words.map(w => `<span>${w}</span>`).join("");
+  $("#mq").innerHTML = html + html;
+})();
+
+/* copy email */
+$("#copy").onclick = async () => { try { await navigator.clipboard.writeText("ashishgidijala@gmail.com"); } catch (e) {}
+  const t = $("#toast"); t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800); };
+</script>
+</body>
+</html>
